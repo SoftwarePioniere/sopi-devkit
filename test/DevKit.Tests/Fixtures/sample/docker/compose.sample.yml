@@ -1,0 +1,12 @@
+name: sample-devkit
+
+services:
+  whoami:
+    image: alpine:3.20
+    profiles: [infra]
+    command: ["sleep", "3600"]
+
+  api:
+    image: alpine:3.20
+    profiles: [api]
+    command: ["sleep", "3600"]

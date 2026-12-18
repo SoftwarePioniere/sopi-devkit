@@ -1,0 +1,81 @@
+schema: 1
+
+project:
+  name: sample-projekt
+  composeProject: sample-devkit
+
+api:
+  baseUrl: http://localhost:7000
+  healthPath: /health
+  headers:
+    X-Client-Version: v2
+  openApi:
+    indexUrl: /swaggerdocs
+    docUrl: /openapi/{name}.json
+    suffix: "-v2"
+
+auth:
+  provider: dev-endpoint
+  usersUrl: /dev/auth/users
+  tokenUrl: /dev/auth/token
+  defaultUser: SystemAdmin
+  usersFile: users/dev-users.json
+
+context:
+  - name: Mandant
+    header: MandantId
+    cacheSeconds: 60
+    source:
+      doc: admin
+      op: GetMandantenListe
+      as: SystemAdmin
+      items: $
+      label: name
+      value: mandant_id
+    fallback:
+      doc: mandanten
+      op: GetMeineMandanten
+      items: $
+      label: name
+      value: mandant_id
+
+compose:
+  files:
+    - docker/compose.sample.yml
+  commands:
+    infra:
+      profiles: [infra]
+    api:
+      services: [api]
+      needs: [infra]
+    obs:
+      profiles: [obs]
+      needs: [infra]
+
+roles:
+  - name: base
+    compose: [infra]
+  - name: mit-api
+    compose: [api]
+    open: workbench
+
+scenarios:
+  path: scenarios
+  blocks: _blocks
+  newContextTemplate: szn-{{run.short}}
+
+ports:
+  host: 4620
+
+features:
+  mailpit:
+    url: http://localhost:8025
+  loginCheck:
+    doc: benutzerverwaltung
+    op: GetBenutzerListeAdmin2
+    as: SystemAdmin
+    idField: benutzer_id
+    mailField: mail
+    loginField: hat_login
+  links:
+    kurrentdb: http://localhost:2113

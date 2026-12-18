@@ -1,0 +1,82 @@
+# CI: baut CLI/Host/Core, fährt Tests, baut den Release als Smoke auf einer Plattform
+# und validiert das Fixture-config gegen den Loader. Kein Push-Pfad (der ist release.yml).
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: "11.0.x"
+  NODE_VERSION: "22"
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build
+        run: dotnet build DevKit.slnx -c Release
+
+      - name: Tests
+        run: dotnet test test/DevKit.Tests/DevKit.Tests.csproj -c Release
+
+      - name: CLI-Smoke (version + config validate am Fixture)
+        run: |
+          dotnet run --project src/DevKit.Cli -c Release -- version
+          dotnet run --project src/DevKit.Cli -c Release -- config validate -c test/DevKit.Tests/Fixtures/sample
+          dotnet run --project src/DevKit.Cli -c Release -- up infra --dry-run -c test/DevKit.Tests/Fixtures/sample
+
+  webui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install
+        working-directory: webui
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck + Build
+        working-directory: webui
+        run: |
+          npm run typecheck
+          npm run build
+
+  publish-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Single-File-Publish (linux-x64)
+        run: >
+          dotnet publish src/DevKit.Cli -c Release -r linux-x64
+          --self-contained true -p:PublishSingleFile=true -p:Version=0.0.0-ci -o out/devkit
+
+      - name: Smoke
+        run: ./out/devkit/devkit version

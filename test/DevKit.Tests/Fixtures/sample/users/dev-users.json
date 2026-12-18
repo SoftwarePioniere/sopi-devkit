@@ -1,0 +1,4 @@
+[
+  { "key": "SystemAdmin", "mail": "admin@example.test", "name": "S. Admin", "systemAdmin": true },
+  { "key": "Anna", "mail": "anna@example.test", "name": "Anna", "systemAdmin": false }
+]

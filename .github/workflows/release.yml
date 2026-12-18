@@ -1,0 +1,136 @@
+# Release: Tag v* (oder manuell) baut self-contained Single-File-Pakete für
+# linux-x64 / osx-arm64 / win-x64, je mit devkit + DevKit.Host, SHA-256 im Release-Body
+# (ADR 0001/0004). GitHub markiert das höchste Release automatisch als „latest";
+# zusätzlich wird der bewegliche Git-Tag latest auf diesen Stand gezogen und sha-<7> gesetzt.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version für den Build (z. B. 0.1.0-test), leer = sha-<7>"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: "11.0.x"
+  NODE_VERSION: "22"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        rid: [linux-x64, osx-arm64, win-x64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Version bestimmen
+        id: ver
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            RAW="${{ inputs.version }}"
+          elif [[ "$GITHUB_REF_NAME" == v* ]]; then
+            RAW="$GITHUB_REF_NAME"
+          else
+            RAW="sha-${GITHUB_SHA::7}"
+          fi
+          echo "version=$RAW" >> "$GITHUB_OUTPUT"
+
+      - name: WebUI bauen (läuft nach src/DevKit.Host/wwwroot)
+        working-directory: webui
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Publish (Single-File, self-contained)
+        run: |
+          dotnet publish src/DevKit.Cli   -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.version }} \
+            -p:InformationalVersion=${{ steps.ver.outputs.version }} -o out/cli
+          dotnet publish src/DevKit.Host  -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -o out/host
+
+      - name: Paket schnüren (devkit + DevKit.Host + schema)
+        run: |
+          mkdir -p pkg
+          find out/cli  -maxdepth 1 -type f \( -name devkit -o -name 'devkit.exe' \) -exec cp {} pkg/ \;
+          find out/host -maxdepth 1 -type f \( -name DevKit.Host -o -name 'DevKit.Host.exe' \) -exec cp {} pkg/ \;
+          cp -r schema pkg/schema
+          ZIP="devkit-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.zip"
+          (cd pkg && zip -r "../$ZIP" .)
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version + Prüfsummen
+        id: out
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            RAW="${{ inputs.version }}"
+          elif [[ "$GITHUB_REF_NAME" == v* ]]; then
+            RAW="$GITHUB_REF_NAME"
+          else
+            RAW="sha-${GITHUB_SHA::7}"
+          fi
+          echo "version=$RAW" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          merge-multiple: true
+          path: dist
+
+      - name: SHA-256-Liste (devkit update verifiziert dagegen, ADR 0004)
+        run: |
+          cd dist
+          sha256sum ./*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Release erstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.out.outputs.version }}
+          name: devkit ${{ steps.out.outputs.version }}
+          files: dist/*
+          body_path: dist/SHA256SUMS.txt
+          generate_release_notes: true
+
+      - name: latest ziehen, sha-<7> setzen (nur bei v*-Tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git tag -f latest
+          git tag -f "sha-${GITHUB_SHA::7}"
+          git push -f origin latest "sha-${GITHUB_SHA::7}"

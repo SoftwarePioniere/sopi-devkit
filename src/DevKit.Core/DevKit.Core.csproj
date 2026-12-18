@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Projektblind (ADR 0002): kein Wort, keine URL ohne devkit.yaml-Herkunft. -->
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+        <PackageReference Include="YamlDotNet"/>
+        <PackageReference Include="Microsoft.AspNetCore.SignalR.Client"/>
+    </ItemGroup>
+
+</Project>

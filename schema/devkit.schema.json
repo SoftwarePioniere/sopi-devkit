@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SoftwarePioniere/sopi-devkit/schema/devkit.schema.json",
+  "title": "devkit.yaml (schema 1)",
+  "description": "Projekt-Konfiguration für das generische devkit (ADR 0002). Kein Projektwissen im Tool — alles kommt aus dieser Datei. Schlüssel im camelCase der DevKitConfig-Properties; zusätzliche Properties sind erlaubt (semantisch prüft devkit config validate), hier wird die Form gesichert.",
+  "type": "object",
+  "required": ["schema", "project", "api"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema-Version; das Tool prüft gegen DevKitConfig.CurrentSchema."
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "composeProject": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" }
+      }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseUrl"],
+      "properties": {
+        "baseUrl": { "type": "string", "pattern": "^https?://" },
+        "publicBaseUrl": { "type": "string" },
+        "healthPath": { "type": "string" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "webSocketRoute": { "type": "string" },
+        "websocketsPath": { "type": "string" },
+        "pushNotificationsPath": { "type": "string" },
+        "openApi": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "indexUrl": { "type": "string" },
+            "docUrl": { "type": "string", "description": "Muster mit {name} = voller Dokumentname." },
+            "suffix": { "type": "string" },
+            "filter": { "type": "string", "description": "Optionales Regex zur Einschränkung des Index." }
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider"],
+      "properties": {
+        "provider": { "enum": ["dev-endpoint", "none"] },
+        "usersUrl": { "type": "string" },
+        "tokenUrl": { "type": "string" },
+        "defaultUser": { "type": "string" },
+        "usersFile": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "provider": { "const": "dev-endpoint" } } },
+          "then": { "required": ["usersUrl", "tokenUrl"] }
+        }
+      ]
+    },
+    "context": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/contextSlot" }
+    },
+    "scenarios": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "blocks": { "type": "string" },
+        "newContextTemplate": { "type": "string" }
+      }
+    },
+    "compose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": { "type": "array", "items": { "type": "string" } },
+        "commands": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "services": { "type": "array", "items": { "type": "string" } },
+              "profiles": { "type": "array", "items": { "type": "string" } },
+              "needs": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "description": "Vorbelegungen (ADR 0006); freie Kombination bleibt möglich.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "compose": { "type": "array", "items": { "type": "string" } },
+          "scenario": { "type": "string" },
+          "open": { "enum": ["workbench"] }
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mailpit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": { "type": "string", "pattern": "^https?://" },
+            "publicUrl": { "type": "string" }
+          }
+        },
+        "loginCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doc", "op"],
+          "properties": {
+            "doc": { "type": "string" },
+            "op": { "type": "string" },
+            "as": { "type": "string" },
+            "idField": { "type": "string" },
+            "mailField": { "type": "string" },
+            "loginField": { "type": "string" }
+          }
+        },
+        "links": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": { "type": "integer", "minimum": 1, "maximum": 65535 }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "dir": { "type": "string" } }
+    }
+  },
+  "$defs": {
+    "contextSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "header": { "type": "string" },
+        "cacheSeconds": { "type": "integer", "minimum": 0 },
+        "source": { "$ref": "#/$defs/slotSource" },
+        "fallback": { "$ref": "#/$defs/slotSource" }
+      }
+    },
+    "slotSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc": { "type": "string" },
+        "op": { "type": "string" },
+        "url": { "type": "string" },
+        "as": { "type": "string" },
+        "params": { "type": "object", "additionalProperties": { "type": "string" } },
+        "items": { "type": "string" },
+        "label": { "type": "string" },
+        "value": { "type": "string" }
+      },
+      "description": "Quelle eines Kontext-Slots: genau eines von doc+op oder url (ADR 0002 Punkt 4)."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+bin/
+obj/
+.data/
+.logs/
+node_modules/
+webui/dist/
+src/DevKit.Host/wwwroot/
+*.user
+.vs/
+.idea/

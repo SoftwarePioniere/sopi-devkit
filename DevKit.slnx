@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DevKit.Core/DevKit.Core.csproj" />
+    <Project Path="src/DevKit.Cli/DevKit.Cli.csproj" />
+    <Project Path="src/DevKit.Host/DevKit.Host.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/DevKit.Tests/DevKit.Tests.csproj" />
+  </Folder>
+</Solution>

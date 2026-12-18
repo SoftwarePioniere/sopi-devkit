@@ -1,0 +1,22 @@
+<Project>
+
+    <!--
+        Alle NuGet-Versionen gehören hierher, nie in eine .csproj (Konvention aus orga-app-devkit).
+        Begründete Ausnahmen von der Standardbibliothek sind jeweils kommentiert.
+    -->
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Szenarien und devkit.yaml sind YAML (ADR 0002). -->
+        <PackageVersion Include="YamlDotNet" Version="16.3.0"/>
+        <!-- Live-Signale im Szenario (orga-ADR 0029), nur im Core. -->
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0"/>
+        <!-- TUI-Orchestrator (ADR 0003): Prompts, Tabellen, Auswahlmenüs. -->
+        <PackageVersion Include="Spectre.Console" Version="0.53.1"/>
+        <!-- Tests: TUnit auf Microsoft.Testing.Platform (Konvention). -->
+        <PackageVersion Include="TUnit" Version="1.30.0"/>
+    </ItemGroup>
+
+</Project>
