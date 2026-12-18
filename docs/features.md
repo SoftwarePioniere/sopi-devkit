@@ -23,7 +23,7 @@ Zentrales Register: was ist umgesetzt, in Arbeit, geplant. Quellen:
 | Rollen-Vorbelegung + freie Kombination | done | v0 | T-0003; ComposePlanner, `start <rolle>`, TUI `frei kombinieren` | 0006 |
 | Szenario-Engine generisch (doc+op, verify, Blöcke, data, signal, mail) | in-progress | v0 | T-0002 portiert; `mandant`→Kontext-Slot offen | 0005 |
 | WebUI: Explorer, Calls, History, `.http`-Export, Doku | in-progress | v0 | T-0001; `npm run typecheck`+`build` ok; Vokabular via T-0005 | 0003 |
-| Release-Kanal: CI-Builds, sha/latest-Tags, Checksummen | in-progress | v0 | T-0004; `ci.yml`+`release.yml` geschrieben, erster Lauf braucht Git-Remote | 0001 |
+| Release-Kanal: CI-Builds, sha/latest-Tags, Checksummen | in-progress | v0 | T-0004; CI-Lauf grün (Mensch, 2026-12-18), erster v*-Release steht aus | 0001 |
 | `devkit update` + Start-Check | done | v0 | T-0003; `UpdateCommand` SHA-256 + `UpdateProbe` Cache | 0004 |
 | orga-Migration: `orga-app-devkit` → Config-Repo | planned | v0 | T-0006 | 0005 |
 | `devkit setup` + KeyVault → user-secrets/`.env` (envx) | planned | v0.1 | — | (bei Umsetzung) |

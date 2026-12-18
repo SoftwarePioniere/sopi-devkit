@@ -55,7 +55,7 @@ jobs:
 
       - name: Install
         working-directory: webui
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Typecheck + Build
         working-directory: webui

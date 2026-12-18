@@ -59,7 +59,7 @@ jobs:
       - name: WebUI bauen (läuft nach src/DevKit.Host/wwwroot)
         working-directory: webui
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build
 
       - name: Publish (Single-File, self-contained)

@@ -26,6 +26,7 @@ gegen genau diese Prüfsummen.
 - [x] Release-Body = `SHA256SUMS.txt` (Format `<hash>  <name>`, vom Updater geparst).
 - [x] Nur `v*`-Tags ziehen `latest`/`sha-<7>` (Dispatch-Test-Releases bleiben ohne).
 - [ ] Ausführen auf GitHub und gepushte Release-Assets mit Download + SHA bestätigen.
+      (CI-Lauf: **grün**, vom Menschen bestätigt am 2026-12-18; Release-Lauf steht aus.)
 
 ## Verifikation
 

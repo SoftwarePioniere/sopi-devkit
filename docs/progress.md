@@ -55,9 +55,11 @@ $ webui npm run typecheck / build                    → gebaut (warnings nur ch
 
 ### Offen / Grenzen
 
-- **Kein Git-Remote, `gh` nicht angemeldet:** `ci.yml`/`release.yml` sind geschrieben, aber
-  der erste Release-Lauf und `devkit serve`/`update` gegen echte Release-Binaries sind hier
-  nicht ausführbar (T-0003 AC serve/open, T-0004 AC Release). Fällt auf den Remote-Lauf.
+- **Release-Lauf steht aus:** Remote `SoftwarePioniere/sopi-devkit` ist eingerichtet, der
+  erste **CI-Lauf ist grün** (vom Menschen bestätigt, 2026-12-18). Noch offen: ein `v*`-Tag,
+  der `release.yml` auslöst — erst damit sind `devkit serve`/`open`/`update` gegen echte
+  Release-Binaries verifiziert (T-0003 AC serve/open, T-0004 letzte AC). In dieser Umgebung
+  ist `gh` nicht angemeldet, der Tag muss vom Menschen gesetzt werden.
 - **Szenario-Vokabular (T-0005 offen):** `mandant`/`Mandant` bleibt in Scenarios/RunModel/SPA
   als Fork-Übernahme; Generisch-Machen auf Kontext-Slot ist eigenes Ticket, nicht vergessen.
 - **orga-Regeln:** ADR 0007 angenommen (nuke-Zielmenge, kein Reset, doc+op, maskierte Exports).
