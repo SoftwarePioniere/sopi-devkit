@@ -66,6 +66,19 @@ Vorlage übernommen, sobald Code existiert — bis dahin manuell nach diesem Sch
 
 ## Stand der Befehle
 
-Noch kein Code. Geplant (Plan §3/§5): `devkit config validate` · `devkit up|down|nuke` ·
-`devkit serve|open|doctor` · `devkit scenarios` · `devkit update` · v0.1 `devkit
-setup|secrets pull` · v0.2 `devkit tunnel`. Bis v0 existiert: `../orga-app-devkit/scripts/dev.sh`.
+CLI `src/DevKit.Cli` (im Quellbaum `dotnet run --project src/DevKit.Cli -- …`, Release: `devkit`):
+
+```bash
+devkit config validate|show [-c <pfad>]   # devkit.yaml prüfen/anzeigen
+devkit up|down <command>... [--dry-run]   # Compose über compose.commands + needs-Graph
+devkit start <rolle>                      # Rollen-Vorbelegung (ADR 0006)
+devkit nuke                               # nur eigenes Compose-Projekt + data.dir (ADR 0007)
+devkit doctor                             # Ampel: api/auth/openapi/mailpit/links/workbench
+devkit serve|open                         # Workbench starten/öffnen
+devkit scenarios list|run <id>            # Liste aus YAML; run über den Host
+devkit update [--check] · version         # Release-Check + Selbst-Tausch (ADR 0004)
+devkit                                    # TUI-Menü ohne Argumente
+```
+
+Noch nicht begonnen (Plan §5): `devkit setup|secrets pull` (v0.1), `devkit tunnel` (v0.2).
+Der Vorgänger `../orga-app-devkit/scripts/dev.sh` bleibt bis zur orga-Migration (T-0006) gültig.

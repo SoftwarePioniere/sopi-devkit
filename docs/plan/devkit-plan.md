@@ -63,18 +63,24 @@ project:
 
 api:
   baseUrl: http://localhost:7000
-  health: /health
-  openapi:
-    docs: http://localhost:7000/openapi/{name}-v2.json   # {name} = Wildcard
+  healthPath: /health
+  headers: { X-Client-Version: v2 }
+  openApi:
+    indexUrl: /swaggerdocs
+    docUrl: /openapi/{name}.json           # {name} = voller Name (z. B. admin-v2)
+    suffix: "-v2"
     filter: "-v2$"
 
 auth:
   provider: dev-endpoint                 # dev-endpoint | none  (entra: später)
-  token: { method: POST, path: /dev/auth/token, body: { user: "{{user}}" } }
-  users: users/dev-users.json            # Katalog im Config-Repo
+  usersUrl: /dev/auth/users
+  tokenUrl: /dev/auth/token              # Body { "user": "<key>" }
+  defaultUser: SystemAdmin
+  usersFile: users/dev-users.json        # Katalog im Config-Repo
 
 context:                                 # optionale Slots, ersetzt Mandant-Hardcoding
   - name: Mandant
+    header: MandantId                    # Header, den der Host mit dem Slot-Wert setzt
     source:
       doc: admin
       op: GetMandantenListe
@@ -93,6 +99,13 @@ compose:
     api:   { services: [api], needs: [infra] }
     full:  {}
 
+roles:                                   # Vorbelegung (ADR 0006); freie Kombination bleibt möglich
+  - name: clients-gegen-container-api
+    compose: [infra, api]                # Referenzen auf compose.commands (needs-Graph sortiert)
+    open: workbench                      # nach up im Browser öffnen (optional)
+  - name: api-ide
+    compose: [infra]
+
 scenarios:
   path: scenarios/
   blocks: scenarios/_blocks/
@@ -105,6 +118,9 @@ features: { mailpit: { url: http://localhost:8025 } }
   die Sections `environments` (envx: subscription/tenant, keyvault, Mapping
   Geheimnis → user-secrets/`.env`) und `tunnel` (VM-Rolle, Ports) — nachrichtentauglich,
   Projekte lassen Sections weg, das Menü zeigt nur, was konfiguriert ist.
+- **Rollen** (`roles:`, ADR 0006) sind Vorbelegungen aus `compose.commands` (+ optionalem
+  `open`); das TUI startet Rollen **oder** frei kombinierbare Einzel-Commands — dieselbe
+  needs-Graph-Maschine, Presets ohne Kapselung.
 - `devkit config validate` prüft gegen das mitgelieferte JSON-Schema **und** die
   Semantik (Erreichbarkeit Docs, Pfadauflösung, Portkollisionen).
 - Grundsatz: passt etwas nicht ins Schema, ist es ein Feature-Request am Tool oder

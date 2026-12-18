@@ -15,6 +15,8 @@ Architekturentscheidungen. Regeln (übernommen aus `orga-app-devkit`):
 | [0003](0003-tui-orchestrator-webui-workbench.md) | TUI = Orchestrator, WebUI = Workbench | accepted | 2026-12-18 |
 | [0004](0004-update-check-statt-auto-update.md) | Update-Check + `devkit update` statt stiller Auto-Updates | accepted | 2026-12-18 |
 | [0005](0005-v0-fork-und-entorganisieren.md) | v0 = Fork und Entorganisieren; neue Features erst danach | accepted | 2026-12-18 |
+| [0006](0006-rollen-als-vorbelegung-freie-kombinationen.md) | Rollen als Vorbelegung, freie Feature-Kombinationen im TUI | accepted | 2026-12-18 |
+| [0007](0007-uebernahme-der-orga-kernregeln.md) | Übernahme der orga-Kernregeln: nuke-Zielmenge, kein Reset, doc+op, maskierte Exports | accepted | 2026-12-18 |
 
 ## Nächste Erwartungen (aus dem Plan abgeleitet, je ein ADR bei Umsetzung)
 
