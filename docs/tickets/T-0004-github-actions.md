@@ -25,8 +25,10 @@ gegen genau diese Prüfsummen.
       (Input > `v*`-Tag > `sha-<7>`).
 - [x] Release-Body = `SHA256SUMS.txt` (Format `<hash>  <name>`, vom Updater geparst).
 - [x] Nur `v*`-Tags ziehen `latest`/`sha-<7>` (Dispatch-Test-Releases bleiben ohne).
-- [ ] Ausführen auf GitHub und gepushte Release-Assets mit Download + SHA bestätigen.
-      (CI-Lauf: **grün**, vom Menschen bestätigt am 2026-12-18; Release-Lauf steht aus.)
+- [x] Ausführen auf GitHub und gepushte Release-Assets mit Download + SHA bestätigen.
+      (CI grün; Release-Run 50508341279 grün nach Fix des `v`-Präfix-Bugs; Download + SHA-256
+      am 2026-12-19 verifiziert. Hinweis: v0.1.0 enthielt die SPA noch nicht — Fix im Code,
+      Auslieferung mit v0.1.1.)
 
 ## Verifikation
 

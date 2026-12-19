@@ -8,6 +8,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="DevKit.Tests"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\DevKit.Core\DevKit.Core.csproj"/>
         <PackageReference Include="Spectre.Console"/>
     </ItemGroup>

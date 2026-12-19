@@ -15,11 +15,33 @@ Tests grün, GitHub Actions angelegt (erster Release-Lauf steht aus, bis ein Rem
 konfiguriert ist). Vokabular- und orga-Migrations-Tickets: `docs/features.md`.
 Arbeitsweise siehe [`AGENTS.md`](AGENTS.md).
 
-## Kurzbedienung (nach Bau des CLI)
+## Installation
+
+Ein Binary pro Plattform, self-contained (kein .NET nötig), SPA enthalten:
 
 ```bash
-dotnet run --project src/DevKit.Cli -- config validate   # devkit.yaml im aktuellen Repo prüfen
-dotnet run --project src/DevKit.Cli -- up infra api      # Compose-Kette nach needs-Graph
-dotnet run --project src/DevKit.Cli -- doctor            # Stack-Ampel
-dotnet run --project src/DevKit.Cli --                   # TUI-Menü (Rollen + freie Kombination)
+# Linux / macOS (neuestes Release)
+curl -fsSL https://raw.githubusercontent.com/SoftwarePioniere/sopi-devkit/main/install.sh | bash
+# oder mit Ziel/Tag:  ./install.sh --version v0.1.1 --dir ~/tools/devkit
+
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/SoftwarePioniere/sopi-devkit/main/install.ps1 | iex
+# oder:  .\install.ps1 -Version v0.1.1 -Dir D:\tools\devkit
 ```
+
+Beide Skripte laden das Release-ZIP (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`,
+`win-x64`, `win-arm64`), prüfen die SHA-256 aus den Release-Prüfsummen und legen
+`devkit`, `DevKit.Host`, `wwwroot/` und `schema/` gemeinsam ab (der Host braucht die
+Dateien neben sich). Updates danach über `devkit update` (ADR 0004).
+
+## Kurzbedienung
+
+```bash
+devkit config validate         # devkit.yaml im aktuellen Repo prüfen
+devkit up infra api            # Compose-Kette nach needs-Graph
+devkit doctor                  # Stack-Ampel
+devkit serve                   # Workbench (SPA) unter http://localhost:4620
+devkit                         # TUI-Menü (Rollen + freie Kombination)
+```
+
+Im Quellbaum: `dotnet run --project src/DevKit.Cli -- <befehl>`.

@@ -68,3 +68,36 @@ $ webui npm run typecheck / build                    → gebaut (warnings nur ch
 - **Noch ohne ADR (aus der Konstitution):** Default-Port-Überschreibungsregel,
   Trimm-Entscheidung (0001 →), Verhalten mehrerer Config-Repos auf einer Maschine
   (Host-Port je Projekt).
+
+## 2026-12-19 — Erster Release-Lauf, Release-Fixes, Installer
+
+- **Release v0.1.0:** Run `50415534810` schlug im Schritt „Publish" fehl — Ursache:
+  `-p:Version=v0.1.0` (MSBuild verlangt numerische Version, das `v`-Präfix aus dem Tag).
+  Fix im Workflow: `num` ohne `v` für `-p:Version`, `IncludeSourceRevisionInInformationalVersion=false`;
+  zusätzlich `CoreVersion()`-Parsing im Update-Check (Build-Metadaten `+sha` ignorierten den
+  Vergleich vorher). Neuer Lauf `50508341279` (Commit `1f41693`): **success**, Release `v0.1.0`
+  mit drei ZIPs + `SHA256SUMS.txt`; Tags `latest` + `sha-1f41693` gesetzt.
+- **Release-Binaries verifiziert (linux-x64):** ZIP heruntergeladen, SHA-256 gegen
+  Release-Body geprüft (identisch), `devkit version` → `v0.1.0`, `devkit update --check` →
+  „aktuell“, `devkit serve` startet den Host, `/api/slots` antwortet.
+- **Zwei Release-Lücken gefunden und behoben:**
+  1. Die SPA fehlte im ZIP (Single-File-Binary hat keinen `wwwroot`-Pfad; `File.Exists`
+     schlug fehl). Fix: Host fällt auf `<BinaryDir>/wwwroot` zurück (PhysicalFileProvider),
+     Workflow kopiert `wwwroot` ins Paket.
+  2. `devkit update` parste die `SHA256SUMS.txt` mit `./`-Präfix nicht (Digest wurde
+     verworfen). Fix: `ParseDigestBody()` normalisiert Namen; Tests ergänzt.
+- **Install-Skripte:** `install.sh` (Linux/macOS) und `install.ps1` (Windows) — RID-Erkennung
+  (linux/osx/win × x64/arm64), Release-Auflösung (`latest` oder `--version`), SHA-256 aus
+  `SHA256SUMS.txt`, Installation in `~/.local/share/devkit` bzw. `%LOCALAPPDATA%\devkit`
+  (Layout: `devkit`, `DevKit.Host`, `wwwroot/`, `schema/`), optionaler PATH-Eintrag/Symlink.
+  Release-Matrix auf sechs RIDs erweitert.
+- **Tests:** 17/17 (neu: `UpdateTests` — Digest-Body, `CoreVersion`).
+
+### Verifikation (ausgeführt)
+
+```
+$ bash install.sh --dir /tmp/…/devkit-install-test --no-path
+  → SHA-256 ok · installiert · devkit v0.1.0 · DevKit.Host gefunden
+$ dotnet test …                                     → succeeded: 17, failed: 0
+$ (Rel2-Test) Host-Publish + wwwroot neben Binary   → GET / → 200, SPA-HTML
+```

@@ -80,5 +80,9 @@ devkit update [--check] · version         # Release-Check + Selbst-Tausch (ADR 
 devkit                                    # TUI-Menü ohne Argumente
 ```
 
+Installation: `install.sh` (Linux/macOS) bzw. `install.ps1` (Windows) laden das
+Release-ZIP nach `~/.local/share/devkit` bzw. `%LOCALAPPDATA%\devkit`
+(`devkit`, `DevKit.Host`, `wwwroot/`, `schema/` müssen zusammen bleiben).
+
 Noch nicht begonnen (Plan §5): `devkit setup|secrets pull` (v0.1), `devkit tunnel` (v0.2).
 Der Vorgänger `../orga-app-devkit/scripts/dev.sh` bleibt bis zur orga-Migration (T-0006) gültig.

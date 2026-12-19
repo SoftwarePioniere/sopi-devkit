@@ -28,18 +28,21 @@ var app = builder.Build();
 app.UseCors();
 app.UseMiddleware<DevKitExceptionMiddleware>();
 
-var wwwRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+// wwwroot: im Quellbaum/Dev-Lauf der WebRoot des Projekts; im Release liegt der
+// gebaute SPA-Ordner neben dem Host-Binary (Single-File-Bundles haben keinen WebRoot-Pfad).
+var wwwRoot = ResolveWebRoot(app.Environment);
 
 app.MapDevKitEndpoints();
 app.MapApiEndpoints();
 app.MapScenarioEndpoints();
 app.MapNotificationEndpoints();
 
-if (File.Exists(Path.Combine(wwwRoot, "index.html")))
+if (wwwRoot is not null)
 {
-    app.UseDefaultFiles();
-    app.UseStaticFiles();
-    app.MapFallbackToFile("index.html");
+    var files = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(wwwRoot);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = files });
 }
 else
 {
@@ -47,7 +50,7 @@ else
         $$"""
         Die Workbench-SPA ist nicht eingebettet.
 
-            devkit serve                 nutzt das mitgelieferte wwwroot des Binaries
+            devkit serve                 nutzt das neben dem Binary liegende wwwroot
             cd webui && npm run dev      Entwicklung mit Hot-Reload → http://localhost:{{config.Ports.Host + 1}}
         """,
         "text/plain"));
@@ -55,6 +58,21 @@ else
 
 app.Run();
 return;
+
+static string? ResolveWebRoot(IWebHostEnvironment environment)
+{
+    foreach (var candidate in new[]
+    {
+        environment.WebRootPath,
+        Path.Combine(AppContext.BaseDirectory, "wwwroot"),
+    })
+    {
+        if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(Path.Combine(candidate, "index.html")))
+            return candidate;
+    }
+
+    return null;
+}
 
 static DevKitConfig LoadDevKitConfig(string[] args)
 {

@@ -156,6 +156,28 @@ public static class UpdateCommand
         return cut > 0 ? v[..cut] : v;
     }
 
+    /// <summary>
+    /// Parst die SHA-256-Liste aus dem Release-Body (`sha256sum`-Format, Dateien oft mit
+    /// "./"-Präfix). Liefert Name → Hash; ungültige Zeilen werden ignoriert.
+    /// </summary>
+    internal static Dictionary<string, string> ParseDigestBody(string body)
+    {
+        var digests = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var line in (body ?? "").Split('\n'))
+        {
+            var parts = line.Trim().Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || parts[0].Length != 64)
+                continue;
+
+            var name = parts[1].Replace('\\', '/').TrimStart('.', '/');
+            if (name.Length > 0)
+                digests[name] = parts[0];
+        }
+
+        return digests;
+    }
+
     internal static void WriteCache(string tag)
     {
         try
@@ -211,13 +233,7 @@ public static class UpdateCommand
             var tag = root.GetProperty("tag_name").GetString() ?? "";
             var body = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
 
-            var digests = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var line in body.Split('\n'))
-            {
-                var parts = line.Trim().Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length >= 2 && parts[0].Length is 64 && Uri.IsWellFormedUriString(parts[1], UriKind.Relative))
-                    digests[parts[1]] = parts[0];
-            }
+            var digests = ParseDigestBody(body);
 
             var assets = new List<(string, string, string)>();
 

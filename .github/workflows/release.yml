@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        rid: [linux-x64, osx-arm64, win-x64]
+        rid: [linux-x64, linux-arm64, osx-arm64, osx-x64, win-x64, win-arm64]
     steps:
       - uses: actions/checkout@v4
 
@@ -84,6 +84,7 @@ jobs:
           find out/cli  -maxdepth 1 -type f \( -name devkit -o -name 'devkit.exe' \) -exec cp {} pkg/ \;
           find out/host -maxdepth 1 -type f \( -name DevKit.Host -o -name 'DevKit.Host.exe' \) -exec cp {} pkg/ \;
           cp -r schema pkg/schema
+          cp -r src/DevKit.Host/wwwroot pkg/wwwroot
           ZIP="devkit-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.zip"
           (cd pkg && zip -r "../$ZIP" .)
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
