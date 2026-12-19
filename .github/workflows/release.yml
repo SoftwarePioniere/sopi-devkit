@@ -54,7 +54,13 @@ jobs:
           else
             RAW="sha-${GITHUB_SHA::7}"
           fi
+          NUM="${RAW#v}"
+          case "$NUM" in
+            [0-9]*) : ;;
+            *) NUM="0.0.0" ;;
+          esac
           echo "version=$RAW" >> "$GITHUB_OUTPUT"
+          echo "num=$NUM" >> "$GITHUB_OUTPUT"
 
       - name: WebUI bauen (läuft nach src/DevKit.Host/wwwroot)
         working-directory: webui
@@ -65,10 +71,12 @@ jobs:
       - name: Publish (Single-File, self-contained)
         run: |
           dotnet publish src/DevKit.Cli   -c Release -r ${{ matrix.rid }} --self-contained true \
-            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.version }} \
-            -p:InformationalVersion=${{ steps.ver.outputs.version }} -o out/cli
+            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.num }} \
+            -p:InformationalVersion=${{ steps.ver.outputs.version }} \
+            -p:IncludeSourceRevisionInInformationalVersion=false -o out/cli
           dotnet publish src/DevKit.Host  -c Release -r ${{ matrix.rid }} --self-contained true \
-            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -o out/host
+            -p:PublishSingleFile=true -p:Version=${{ steps.ver.outputs.num }} \
+            -p:IncludeSourceRevisionInInformationalVersion=false -o out/host
 
       - name: Paket schnüren (devkit + DevKit.Host + schema)
         run: |
@@ -105,7 +113,13 @@ jobs:
           else
             RAW="sha-${GITHUB_SHA::7}"
           fi
+          NUM="${RAW#v}"
+          case "$NUM" in
+            [0-9]*) : ;;
+            *) NUM="0.0.0" ;;
+          esac
           echo "version=$RAW" >> "$GITHUB_OUTPUT"
+          echo "num=$NUM" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:

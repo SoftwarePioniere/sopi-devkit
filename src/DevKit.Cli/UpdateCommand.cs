@@ -129,19 +129,31 @@ public static class UpdateCommand
 
     private static bool IsCurrent(string current, string tag)
     {
-        var c = current.TrimStart('v');
-        var t = tag.TrimStart('v');
+        var c = CoreVersion(current);
+        var t = CoreVersion(tag);
 
         // sha-<7> Pinning (ADR 0001): gleich heißt gleich.
         if (c.StartsWith("sha-", StringComparison.OrdinalIgnoreCase) || t.StartsWith("sha-", StringComparison.OrdinalIgnoreCase))
             return c.Equals(t, StringComparison.OrdinalIgnoreCase);
 
-        var cp = c.Split('-', 2);
-        var tp = t.Split('-', 2);
-
-        return Version.TryParse(cp[0], out var cv)
-               && Version.TryParse(tp[0], out var tv)
+        return Version.TryParse(c, out var cv)
+               && Version.TryParse(t, out var tv)
                && cv >= tv;
+    }
+
+    /// <summary>
+    /// „v0.1.0-beta+abc123" → „0.1.0“; „sha-9e28018+meta" → „sha-9e28018" —
+    /// Build-Metadaten sind für den Vergleich irrelevant, die sha-Pin-Kennung bleibt ganz.
+    /// </summary>
+    internal static string CoreVersion(string version)
+    {
+        var v = (version ?? "").Trim().TrimStart('v');
+
+        if (v.StartsWith("sha-", StringComparison.OrdinalIgnoreCase))
+            return v.Split('+')[0];
+
+        var cut = v.IndexOfAny(['+', '-']);
+        return cut > 0 ? v[..cut] : v;
     }
 
     internal static void WriteCache(string tag)
@@ -268,14 +280,24 @@ internal static class UpdateProbe
 
     private static void Announce(string tag)
     {
-        var current = UpdateCommand.LocalVersion.TrimStart('v');
-        var latest = tag.TrimStart('v');
+        // Hinweis nur, wenn der lokale Stand tatsächlich älter ist (SHA-Metadaten ignorieren).
+        if (!UpdateProbe.IsOlder(UpdateCommand.LocalVersion, tag))
+            return;
 
-        if (Version.TryParse(latest.Split('-', 2)[0], out var lv)
-            && Version.TryParse(current.Split('-', 2)[0], out var cv) && lv > cv)
-        {
-            lock (Console.Out)
-                Console.WriteLine($"hinweis: devkit {tag} verfügbar — devkit update");
-        }
+        lock (Console.Out)
+            Console.WriteLine($"hinweis: devkit {tag} verfügbar — devkit update");
+    }
+
+    private static bool IsOlder(string current, string tag)
+    {
+        var c = UpdateCommand.CoreVersion(current);
+        var t = UpdateCommand.CoreVersion(tag);
+
+        if (!Version.TryParse(t, out var tv))
+            return false;
+        if (!Version.TryParse(c, out var cv))
+            return false;
+
+        return tv > cv;
     }
 }
