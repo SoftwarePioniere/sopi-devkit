@@ -192,3 +192,22 @@ $ devkit tui -c test/…/sample  → erreicht TUI (im nicht-interaktiven Lauf: T
 $ devkit -c /tmp/nope/…        → erreicht TUI (loadet Config, Terminal-Hinweis)
 $ devkit help                  → listet tui
 ```
+
+## 2026-12-19 — Release v0.1.2 veröffentlicht
+
+- Tag `v0.1.2` auf `342ba6c` (T-0007/T-0008/T-0009 + Doku); Release-Run
+  `50533046361` **success**: alle 6 Matrix-Builds und Release-Job grün.
+- Assets: sechs ZIPs (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`,
+  `win-arm64`) + `SHA256SUMS.txt` im Release-Body; bewegliche Tags `latest` und
+  `sha-342ba6c` gesetzt.
+- Installer-Smoke hier (linux-x64): `install.sh --version v0.1.2` → SHA-256 ok,
+  `devkit v0.1.2`, `DevKit.Host: gefunden`; `devkit help` listet `tui`.
+
+### Verifikation (ausgeführt)
+
+```
+$ git push origin v0.1.2                              → Run 50533046361 (release) success
+$ gh api …/releases/tags/v0.1.2 (curl)                → 6 ZIPs + SHA256SUMS.txt, kein Draft
+$ git ls-remote --tags origin                         → latest, sha-342ba6c, v0.1.2 auf 342ba6c
+$ install.sh --version v0.1.2 --dir /tmp/… --no-path  → SHA-256 ok · devkit v0.1.2
+```

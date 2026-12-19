@@ -9,7 +9,7 @@ Setup, Secrets und Tunnel. **Ohne Projektwissen** — jedes Projekt konfiguriert
 - Entscheidungen: [`docs/adr/`](docs/adr/README.md) · Stand: [`docs/features.md`](docs/features.md)
 - Vorgänger/Referenz: `orga-app-devkit` (wird erstes Config-Repo)
 
-Status: **v0-Grundgerüst steht, Release v0.1.1 verifiziert** — Core/Host/WebUI portiert
+Status: **v0-Grundgerüst steht, Release v0.1.2 verifiziert** — Core/Host/WebUI portiert
 und entorganisiert, CLI/TUI funktionsfähig (config, up/down/nuke, doctor, scenarios,
 update), `devkit.yaml`-Schema v1, Tests grün (21/21), Release-Kanal mit Installern für
 Linux/macOS/Windows. Offen: Vokabular- und orga-Migrations-Tickets (T-0005/T-0006):
@@ -26,7 +26,7 @@ Linux / macOS:
 # neuestes Release
 curl -fsSL https://raw.githubusercontent.com/SoftwarePioniere/sopi-devkit/main/install.sh | bash
 # oder mit Ziel/Tag:
-./install.sh --version v0.1.1 --dir ~/tools/devkit
+./install.sh --version v0.1.2 --dir ~/tools/devkit
 ```
 
 Windows (PowerShell):
@@ -35,7 +35,7 @@ Windows (PowerShell):
 # neuestes Release
 irm https://raw.githubusercontent.com/SoftwarePioniere/sopi-devkit/main/install.ps1 | iex
 # oder mit Ziel/Tag:
-.\install.ps1 -Version v0.1.1 -Dir D:\tools\devkit
+.\install.ps1 -Version v0.1.2 -Dir D:\tools\devkit
 ```
 
 Beide Skripte laden das Release-ZIP (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`,

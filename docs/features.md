@@ -23,8 +23,8 @@ Zentrales Register: was ist umgesetzt, in Arbeit, geplant. Quellen:
 | Rollen-Vorbelegung + freie Kombination | done | v0 | T-0003; ComposePlanner, `start <rolle>`, TUI `frei kombinieren` | 0006 |
 | Szenario-Engine generisch (doc+op, verify, Blöcke, data, signal, mail) | in-progress | v0 | T-0002 portiert; `mandant`→Kontext-Slot offen | 0005 |
 | WebUI: Explorer, Calls, History, `.http`-Export, Doku | in-progress | v0 | T-0001; `npm run typecheck`+`build` ok; Vokabular via T-0005 | 0003 |
-| Release-Kanal: CI-Builds, sha/latest-Tags, Checksummen | done | v0 | T-0004; v0.1.0/v0.1.1 veröffentlicht, SHA-256 verifiziert, SPA im Paket | 0001 |
-| Installer Linux/macOS/Windows | done | v0 | v0.1.1 mit `install.sh` installiert und gestartet (SHA-256 ok, `serve` → SPA 200), vom Menschen bestätigt | 0001 |
+| Release-Kanal: CI-Builds, sha/latest-Tags, Checksummen | done | v0 | T-0004; v0.1.0/v0.1.1/v0.1.2 veröffentlicht, SHA-256 verifiziert, SPA im Paket | 0001 |
+| Installer Linux/macOS/Windows | done | v0 | v0.1.2 mit `install.sh` installiert (SHA-256 ok, `devkit v0.1.2`, `tui` in Hilfe); v0.1.1 zuvor mit `serve` → SPA 200 | 0001 |
 | `devkit update` + Start-Check | done | v0 | T-0003; `UpdateCommand` SHA-256 + `UpdateProbe` Cache | 0004 |
 | orga-Migration: `orga-app-devkit` → Config-Repo | planned | v0 | T-0006 | 0005 |
 | `devkit setup` + KeyVault → user-secrets/`.env` (envx) | planned | v0.1 | — | (bei Umsetzung) |
