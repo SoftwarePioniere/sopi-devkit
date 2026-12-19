@@ -120,7 +120,7 @@ public static class ComposeCommands
         }
 
         if (string.Equals(role.Open, "workbench", StringComparison.OrdinalIgnoreCase))
-            await HostCommand.RunOpenAsync([]);
+            await HostCommand.OpenAsync(config);
 
         return 0;
     }

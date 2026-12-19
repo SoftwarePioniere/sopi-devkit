@@ -1,6 +1,6 @@
 # T-0004 — GitHub Actions: CI und Release (Single-File + SHA-256 + latest/sha)
 
-- Status: in-progress
+- Status: done
 - Größe: M
 - ADR: `docs/adr/0001-kommando-devkit-als-self-contained-single-file.md`, `docs/adr/0004-update-check-statt-auto-update.md`
 - Abhängig von: T-0003
@@ -27,8 +27,9 @@ gegen genau diese Prüfsummen.
 - [x] Nur `v*`-Tags ziehen `latest`/`sha-<7>` (Dispatch-Test-Releases bleiben ohne).
 - [x] Ausführen auf GitHub und gepushte Release-Assets mit Download + SHA bestätigen.
       (CI grün; Release-Run 50508341279 grün nach Fix des `v`-Präfix-Bugs; Download + SHA-256
-      am 2026-12-19 verifiziert. Hinweis: v0.1.0 enthielt die SPA noch nicht — Fix im Code,
-      Auslieferung mit v0.1.1.)
+      am 2026-12-19 verifiziert. v0.1.1 (Tag auf `f972bf4`) liefert die SPA im Paket:
+      Installation und Start vom Menschen bestätigt, hier mit `install.sh` + `devkit serve`
+      gegengeprüft.)
 
 ## Verifikation
 
@@ -45,7 +46,6 @@ und ein Release mit drei `.zip`-Assets plus `SHA256SUMS.txt` nach einem `v*`-Tag
 
 ## Notizen
 
-- **Blocker für die letzte AC:** Für diese Umgebung ist kein Git-Remote konfiguriert
-  (`git remote -v` in `sopi-devkit` leer, `gh` nicht angemeldet). Die Workflows sind
-  geschrieben, können hier aber nicht ausgelöst werden. Ausführen und Abnahme gehören
-  zum ersten Lauf nach Remote-Einrichtung (`gh repo create`/`git remote add` + Push).
+- Remote `SoftwarePioniere/sopi-devkit` ist eingerichtet; Releases v0.1.0 und v0.1.1
+  sind veröffentlicht und geprüft. `gh` ist in dieser Umgebung nicht angemeldet,
+  Release-Läufe/Tags werden daher vom Menschen ausgelöst.

@@ -53,6 +53,12 @@ public static class HostCommand
     public static Task<int> RunOpenAsync(string[] rest)
     {
         var config = CliCommon.LoadConfig(ref rest);
+        return OpenAsync(config);
+    }
+
+    /// <summary>Öffnet die Workbench-URL für eine bereits geladene Config (z. B. aus <c>start &lt;rolle&gt;</c>).</summary>
+    public static Task<int> OpenAsync(DevKitConfig config)
+    {
         var url = $"http://localhost:{config.Ports.Host}";
         Console.WriteLine(url);
 

@@ -101,3 +101,45 @@ $ bash install.sh --dir /tmp/…/devkit-install-test --no-path
 $ dotnet test …                                     → succeeded: 17, failed: 0
 $ (Rel2-Test) Host-Publish + wwwroot neben Binary   → GET / → 200, SPA-HTML
 ```
+
+## 2026-12-19 — v0.1.1 veröffentlicht und verifiziert
+
+- **Release v0.1.1** (Tag auf `f972bf4`) vom Menschen bestätigt: installierbar und
+  startet. Damit sind SPA im Paket, Host-Fallback und Digest-Parsing im Release
+  ausgeliefert; letzte offene AC von T-0004 erfüllt.
+- **Gegenprüfung hier (linux-x64):** `install.sh --version v0.1.1 --no-path` →
+  SHA-256 ok, `devkit v0.1.1`, `DevKit.Host: gefunden`, `wwwroot/` und `schema/`
+  im Zielverzeichnis; `devkit serve -c test/…/sample` → Host startet, `GET /` liefert
+  200 mit SPA-HTML („DevKit Workbench"), `GET /api/health` 200 JSON.
+- **Tests:** 17/17 grün (`dotnet test test/DevKit.Tests`).
+- **Offen:** T-0003-AC `start <rolle>` (optional Szenario + `open`) nicht abgehakt;
+  `start` plant/startet den needs-Graph, der `open`-Aufruf verliert aber `-c`/cwd
+  („Kein devkit.yaml gefunden"). T-0005/T-0006 unverändert offen.
+
+### Verifikation (ausgeführt)
+
+```
+$ git ls-remote --tags origin                 → v0.1.1 → f972bf4 (auch latest, sha-f972bf4)
+$ bash install.sh --version v0.1.1 --dir /tmp/opencode/devkit-v011-test --no-path
+  → Plattform: linux-x64 · Version: v0.1.1 · SHA-256 ok · devkit v0.1.1 · DevKit.Host: gefunden
+$ /tmp/opencode/devkit-v011-test/devkit version → devkit v0.1.1 · DevKit.Host: gefunden
+$ devkit serve -c test/…/sample + curl :4620/   → HTTP 200, SPA-HTML
+$ curl :4620/api/health                         → HTTP 200, HealthReport-JSON
+$ dotnet test test/DevKit.Tests                 → succeeded: 17, failed: 0
+```
+
+## 2026-12-19 — T-0007: `start <rolle>` öffnet Workbench mit geladener Config
+
+- `HostCommand.OpenAsync(DevKitConfig)` herausgezogen; `ComposeCommands.RunRoleAsync`
+  nutzt ihn statt `RunOpenAsync([])` — der `open`-Aufruf verliert `-c`/cwd nicht mehr.
+  Ticket: `docs/tickets/T-0007-start-open-config.md` (done).
+- Offen bleibt die TUI-Delegation (`HostCommand.RunOpenAsync([])`/`RunServeAsync([])`
+  usw. in `Tui.cs`) — gleiche Ursache, eigener Aufrufpfad, nicht in T-0007.
+
+### Verifikation (ausgeführt)
+
+```
+$ dotnet test test/DevKit.Tests                              → succeeded: 17, failed: 0
+$ (cwd /workspaces/devkit) devkit start mit-api -c …/sample  → infra → api up, http://localhost:4620,
+                                                               Browser-Fallback, exit 0
+```

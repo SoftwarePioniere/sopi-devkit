@@ -9,10 +9,11 @@ Setup, Secrets und Tunnel. **Ohne Projektwissen** — jedes Projekt konfiguriert
 - Entscheidungen: [`docs/adr/`](docs/adr/README.md) · Stand: [`docs/features.md`](docs/features.md)
 - Vorgänger/Referenz: `orga-app-devkit` (wird erstes Config-Repo)
 
-Status: **v0-Grundgerüst steht** — Core/Host/WebUI portiert und entorganisiert, CLI/TUI
-funktionsfähig (config, up/down/nuke, doctor, scenarios, update), `devkit.yaml`-Schema v1,
-Tests grün, GitHub Actions angelegt (erster Release-Lauf steht aus, bis ein Remote
-konfiguriert ist). Vokabular- und orga-Migrations-Tickets: `docs/features.md`.
+Status: **v0-Grundgerüst steht, Release v0.1.1 verifiziert** — Core/Host/WebUI portiert
+und entorganisiert, CLI/TUI funktionsfähig (config, up/down/nuke, doctor, scenarios,
+update), `devkit.yaml`-Schema v1, Tests grün (17/17), Release-Kanal mit Installern für
+Linux/macOS/Windows. Offen: `start`-Rolle mit `open`, Vokabular- und
+orga-Migrations-Tickets: `docs/features.md`.
 Arbeitsweise siehe [`AGENTS.md`](AGENTS.md).
 
 ## Installation

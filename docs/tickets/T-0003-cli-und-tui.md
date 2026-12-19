@@ -33,8 +33,11 @@ freie Kombination (ADR 0003/0006).
 - [x] doctor zeigt api/auth/openapi/mailpit/links/workbench.
 - [x] scenarios list + run.
 - [x] update check (gecacht) + version; `devkit update` mit SHA-256-Selbst-Tausch.
-- [ ] `serve` öffnet die SPA über das im Release nebengestellte Host-Binary.
-- [ ] `start <rolle>` (needs-Graph, optional Szenario + `open`).
+- [x] `serve` öffnet die SPA über das im Release nebengestellte Host-Binary.
+      (v0.1.1 am 2026-12-19: `GET /` → 200 SPA-HTML, `/api/health` 200.)
+- [ ] `start <rolle>` (needs-Graph, optional Szenario + `open`). needs-Graph und
+      `open` mit `-c` verifiziert (T-0007); optionaler Szenario-Pfad noch nicht
+      end-to-end geprüft (braucht laufenden Host).
 - [x] TUI-Menü: Rollen, freie Kombination, Einzelbefehle.
 
 ## Verifikation
