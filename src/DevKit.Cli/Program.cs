@@ -4,8 +4,13 @@ using DevKit.Core.Configuration;
 // Update-Hinweis asynchron und still (ADR 0004): nie blockierend, nie ohne Netzwerk.
 _ = UpdateProbe.StartQuietlyAsync();
 
-if (args.Length == 0)
-    return await Tui.RunAsync(Environment.GetCommandLineArgs()[1..]);
+if (Tui.IsTuiStart(args))
+{
+    var tuiArgs = args.Length > 0 && args[0].Equals("tui", StringComparison.OrdinalIgnoreCase)
+        ? args[1..]
+        : args;
+    return await Tui.RunAsync(tuiArgs);
+}
 
 var command = args[0].ToLowerInvariant();
 var rest = args[1..];
@@ -47,6 +52,7 @@ static int Help()
 
         Verwendung: devkit <befehl> [optionen]  (ohne Befehl: TUI-Menü)
 
+          tui                      TUI-Menü starten (auch: devkit -c <pfad>)
           config validate|show     devkit.yaml prüfen/anzeigen   (-c <pfad>, --json)
           up|down <command>...     Compose-Umgebungen starten/stoppen (kombinierbar)
           start <rolle>            Rollen-Vorbelegung starten (ADR 0006)

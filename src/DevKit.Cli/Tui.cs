@@ -9,6 +9,12 @@ namespace DevKit.Cli;
 /// </summary>
 public static class Tui
 {
+    /// <summary>Startet die TUI bei leerer Argumentliste, <c>-c|--config</c> oder <c>tui</c>.</summary>
+    internal static bool IsTuiStart(string[] args) =>
+        args.Length == 0
+        || args[0] is "-c" or "--config"
+        || args[0].Equals("tui", StringComparison.OrdinalIgnoreCase);
+
     public static async Task<int> RunAsync(string[] args)
     {
         if (Console.IsInputRedirected)

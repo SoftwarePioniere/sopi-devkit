@@ -176,3 +176,19 @@ $ devkit start scenario-test -c /tmp/opencode/t0003/devkit.yaml   (cwd /workspac
 $ (Run-Report) status ok, Schritt statusCode 200 (GET /identity)
 $ dotnet test test/DevKit.Tests → succeeded: 20, failed: 0 (neu: ScenarioFixtureTests)
 ```
+
+## 2026-12-19 — T-0009: TUI mit `-c <pfad>` / `tui` startbar
+
+- `Tui.IsTuiStart(args)` erkennt leere Argumentliste, `-c`/`--config` und `tui`;
+  `Program` routet vor dem Kommando-Switch zur TUI (bei `tui` ohne das Wort selbst).
+  Hilfe nennt `tui`; README-Quellcode-Beispiel zeigt `-c` für die TUI.
+  Ticket: `docs/tickets/T-0009-tui-config-argument.md` (done).
+
+### Verifikation (ausgeführt)
+
+```
+$ dotnet test test/DevKit.Tests/DevKit.Tests.csproj → succeeded: 21, failed: 0 (neu: IsTuiStart)
+$ devkit tui -c test/…/sample  → erreicht TUI (im nicht-interaktiven Lauf: Terminal-Hinweis)
+$ devkit -c /tmp/nope/…        → erreicht TUI (loadet Config, Terminal-Hinweis)
+$ devkit help                  → listet tui
+```

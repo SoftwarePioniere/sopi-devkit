@@ -28,4 +28,17 @@ public sealed class TuiTests
 
         await Assert.That(args).IsEquivalentTo(["-c", config.ConfigPath]);
     }
+
+    [Test]
+    public async Task IsTuiStart_erkennt_leer_config_und_tui()
+    {
+        await Assert.That(Tui.IsTuiStart([])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["-c", "pfad"])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["--config", "pfad"])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["tui"])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["tui", "-c", "pfad"])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["TUI"])).IsTrue();
+        await Assert.That(Tui.IsTuiStart(["validate"])).IsFalse();
+        await Assert.That(Tui.IsTuiStart(["serve", "-c", "pfad"])).IsFalse();
+    }
 }
