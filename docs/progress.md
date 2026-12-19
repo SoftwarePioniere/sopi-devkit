@@ -143,3 +143,16 @@ $ dotnet test test/DevKit.Tests                              → succeeded: 17, 
 $ (cwd /workspaces/devkit) devkit start mit-api -c …/sample  → infra → api up, http://localhost:4620,
                                                                Browser-Fallback, exit 0
 ```
+
+## 2026-12-19 — T-0008: TUI gibt Config-Pfad an alle Delegationen weiter
+
+- `Tui.WithConfig(config, args...)` hängt `-c <ConfigPath>` an; alle Menü-Delegationen
+  (`validate`, `doctor`, `serve`, `open`, `scenarios`, `down`, `nuke`, `up`, `start`,
+  `frei kombinieren`) nutzen die einmal geladene Config statt erneut im cwd zu suchen.
+  Ticket: `docs/tickets/T-0008-tui-config-path.md` (done); Tests `TuiTests`.
+
+### Verifikation (ausgeführt)
+
+```
+$ dotnet test test/DevKit.Tests → succeeded: 19, failed: 0 (neu: TuiTests)
+```

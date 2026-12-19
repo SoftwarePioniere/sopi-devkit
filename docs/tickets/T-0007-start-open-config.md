@@ -61,5 +61,5 @@ Erwartetes Ergebnis: Rollen-Start plant/startet `infra → api`, druckt
 
 ## Notizen
 
-- Die doppelte Config-Suche in der TUI (`HostCommand.RunOpenAsync([])` usw.) bleibt
-  bewusst außerhalb dieses Tickets.
+- Die doppelte Config-Suche in der TUI (`HostCommand.RunOpenAsync([])` usw.) war
+  bewusst außerhalb dieses Tickets und ist in T-0008 erledigt.

@@ -40,17 +40,17 @@ public static class Tui
 
             var code = choice switch
             {
-                Validate => await ConfigCommands.RunAsync(["validate"]),
-                Doctor => await DoctorCommand.RunAsync([]),
-                Serve => await HostCommand.RunServeAsync([]),
-                Open => await HostCommand.RunOpenAsync([]),
-                Scenarios => await ScenarioCommands.RunAsync(["list"]),
+                Validate => await ConfigCommands.RunAsync(WithConfig(config, "validate")),
+                Doctor => await DoctorCommand.RunAsync(WithConfig(config)),
+                Serve => await HostCommand.RunServeAsync(WithConfig(config)),
+                Open => await HostCommand.OpenAsync(config),
+                Scenarios => await ScenarioCommands.RunAsync(WithConfig(config, "list")),
                 Down => await RunPick("down", config),
-                Nuke => await ComposeCommands.RunAsync("nuke", []),
+                Nuke => await ComposeCommands.RunAsync("nuke", WithConfig(config)),
                 _ when choice.StartsWith("start ", StringComparison.Ordinal) =>
-                    await ComposeCommands.RunRoleAsync([choice["start ".Length..]]),
+                    await ComposeCommands.RunRoleAsync(WithConfig(config, choice["start ".Length..])),
                 _ when choice.StartsWith("up ", StringComparison.Ordinal) =>
-                    await ComposeCommands.RunAsync("up", [choice["up ".Length..]]),
+                    await ComposeCommands.RunAsync("up", WithConfig(config, choice["up ".Length..])),
                 _ when choice == Combine => await CombineAsync(config),
                 _ => 0,
             };
@@ -88,10 +88,14 @@ public static class Tui
             .AddChoices(items);
     }
 
+    /// <summary>Hängt den Config-Pfad an delegierte Argumente, damit Unterbefehle nicht neu suchen müssen.</summary>
+    internal static string[] WithConfig(DevKitConfig config, params string[] args) =>
+        [.. args, "-c", config.ConfigPath];
+
     private static async Task<int> RunPick(string action, DevKitConfig config)
     {
         var picked = PickCommands(config, $"Was {action}?");
-        return picked.Count == 0 ? 0 : await ComposeCommands.RunAsync(action, [.. picked]);
+        return picked.Count == 0 ? 0 : await ComposeCommands.RunAsync(action, WithConfig(config, [.. picked]));
     }
 
     private static async Task<int> CombineAsync(DevKitConfig config)
@@ -101,7 +105,7 @@ public static class Tui
             return 0;
 
         AnsiConsole.MarkupLine($"[grey]Plan:[/] {string.Join(" → ", ComposePlanner.Expand(config, picked))}");
-        return await ComposeCommands.RunAsync("up", [.. picked]);
+        return await ComposeCommands.RunAsync("up", WithConfig(config, [.. picked]));
     }
 
     private static List<string> PickCommands(DevKitConfig config, string question)
