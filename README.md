@@ -12,8 +12,8 @@ Setup, Secrets und Tunnel. **Ohne Projektwissen** — jedes Projekt konfiguriert
 Status: **v0-Grundgerüst steht, Release v0.1.1 verifiziert** — Core/Host/WebUI portiert
 und entorganisiert, CLI/TUI funktionsfähig (config, up/down/nuke, doctor, scenarios,
 update), `devkit.yaml`-Schema v1, Tests grün (17/17), Release-Kanal mit Installern für
-Linux/macOS/Windows. Offen: `start`-Rolle mit `open`, Vokabular- und
-orga-Migrations-Tickets: `docs/features.md`.
+Linux/macOS/Windows. Offen: Vokabular- und orga-Migrations-Tickets (T-0005/T-0006):
+`docs/features.md`.
 Arbeitsweise siehe [`AGENTS.md`](AGENTS.md).
 
 ## Installation

@@ -1,6 +1,6 @@
 # T-0003 — CLI/TUI: devkit-Befehle, Compose, nuke, doctor, serve, scenarios
 
-- Status: in-progress
+- Status: done
 - Größe: L
 - ADR: `docs/adr/0003-tui-orchestrator-webui-workbench.md`, `docs/adr/0006-rollen-als-vorbelegung-freie-kombinationen.md`, `docs/adr/0007-uebernahme-der-orga-kernregeln.md`
 - Abhängig von: T-0002
@@ -35,9 +35,9 @@ freie Kombination (ADR 0003/0006).
 - [x] update check (gecacht) + version; `devkit update` mit SHA-256-Selbst-Tausch.
 - [x] `serve` öffnet die SPA über das im Release nebengestellte Host-Binary.
       (v0.1.1 am 2026-12-19: `GET /` → 200 SPA-HTML, `/api/health` 200.)
-- [ ] `start <rolle>` (needs-Graph, optional Szenario + `open`). needs-Graph und
-      `open` mit `-c` verifiziert (T-0007); optionaler Szenario-Pfad noch nicht
-      end-to-end geprüft (braucht laufenden Host).
+- [x] `start <rolle>` (needs-Graph, optional Szenario + `open`). needs-Graph und
+      `open` mit `-c` verifiziert (T-0007); Szenario + `open` end-to-end gegen Host
+      und Mock-API am 2026-12-19: Lauf `ok`, URL `http://localhost:14620`, Exit 0.
 - [x] TUI-Menü: Rollen, freie Kombination, Einzelbefehle.
 
 ## Verifikation
@@ -61,6 +61,10 @@ Tabelle (api/auth/openapi/mailpit `fail`, workbench `off`, Exit 1).
 
 ## Notizen
 
-- `serve`/`open` und `update` sind im Code fertig, brauchen aber ein Release-Binary
-  nebeneinander (`devkit` + `DevKit.Host`); die reale Prüfung fällt mit T-0004 (CI-Release) an.
-- `start <rolle>` nutzt denselben `ComposePlanner` wie `up`; mit Sample-Rollen prüfbar.
+- `serve`/`open` und `update`: mit Release-Binary v0.1.1 verifiziert (`serve` liefert SPA,
+  `update --check` ok).
+- `start <rolle>` nutzt denselben `ComposePlanner` wie `up`; mit Sample-Rollen geprüft
+  (T-0007/`open`, Szenario-Pfad mit Temp-Config gegen Mock-API).
+- Fixture `test/…/sample/scenarios/sample.minimal.yaml` auf das aktuelle Vokabular
+  umgestellt (`doc`/`op`/`expect`, kein altes `method`/`verify.status`); Parser-Test
+  `ScenarioFixtureTests.Sample_minimal_ist_gueltig`.

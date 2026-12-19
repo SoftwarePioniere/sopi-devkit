@@ -2,8 +2,8 @@ id: sample.minimal
 title: Minimal-Szenario (Fixture)
 
 steps:
-  - doc: common
+  - name: Identität lesen
+    doc: common
     op: GetIdentity
-    method: GET
-    verify:
-      - status: 200
+    expect:
+      status: 200

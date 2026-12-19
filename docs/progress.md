@@ -156,3 +156,23 @@ $ (cwd /workspaces/devkit) devkit start mit-api -c …/sample  → infra → api
 ```
 $ dotnet test test/DevKit.Tests → succeeded: 19, failed: 0 (neu: TuiTests)
 ```
+
+## 2026-12-19 — T-0003 abgeschlossen: `start <rolle>` mit Szenario + `open` end-to-end
+
+- Rollen-Start mit `open: workbench` und `scenario: sample.minimal` gegen laufenden Host
+  (Temp-Config mit Host-Port 14620, Mock-API 17001 mit `common-v2`/`GetIdentity`) aus
+  einem fremden cwd geprüft: Lauf `ok`, Workbench-URL gedruckt, Exit 0.
+  T-0003 damit auf `done` (letzte offene AC).
+- Fixture `sample.minimal.yaml` auf `doc`/`op` + `expect.status` umgestellt (altes
+  `method`/`verify.status` entfernt) und Parser-Test `ScenarioFixtureTests` ergänzt.
+
+### Verifikation (ausgeführt)
+
+```
+$ devkit start scenario-test -c /tmp/opencode/t0003/devkit.yaml   (cwd /workspaces/devkit)
+  → Rolle 'scenario-test':  + szenario sample.minimal
+  → Lauf 20261219-182530-162bea … ok
+  → http://localhost:14620 · Browser-Fallback · exit 0
+$ (Run-Report) status ok, Schritt statusCode 200 (GET /identity)
+$ dotnet test test/DevKit.Tests → succeeded: 20, failed: 0 (neu: ScenarioFixtureTests)
+```
